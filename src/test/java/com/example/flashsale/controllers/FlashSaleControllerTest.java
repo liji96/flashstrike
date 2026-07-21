@@ -166,14 +166,17 @@ class FlashSaleControllerTest {
     @Test
     void responseBody_containsCorrelationId() throws Exception {
 
+        String correlationId = "test-correlation-id";
+
         when(flashSaleService.placeOrder(USER_ID, PRODUCT_ID))
             .thenReturn(OrderResult.ACCEPTED);
 
         mockMvc.perform(post("/api/v1/flash-sale/buy")
                 .param("userId", USER_ID)
                 .param("productId", PRODUCT_ID)
-                .header("X-API-Key", VALID_KEY))
+                .header("X-API-Key", VALID_KEY)
+                .requestAttr("correlationId", correlationId))
             .andExpect(status().isAccepted())
-            .andExpect(jsonPath("$.correlationId").exists());
+            .andExpect(jsonPath("$.correlationId").value(correlationId));
     }
 }
